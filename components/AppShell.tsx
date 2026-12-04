@@ -39,7 +39,7 @@ const navItems = [
   { label: 'Lessons', href: '/coming-soon', icon: 'cap' },
   { label: 'Textbooks', href: '/coming-soon', icon: 'text' },
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
-  { label: 'Practice', href: '/coming-soon', icon: 'pencil' },
+  { label: 'Practice', href: '/practice', icon: 'pencil' },
   { label: 'Examinations', href: '/coming-soon', icon: 'doc' },
 ];
 
