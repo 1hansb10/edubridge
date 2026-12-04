@@ -23,7 +23,7 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  // Load profile
+  // 1. Load Profile
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -32,37 +32,45 @@ export default function Dashboard() {
         const { data: profileData, error: profileError } = await supabase
           .from('profiles').select('*').eq('id', user.id).single();
         if (profileError) { setError('Profile error: ' + profileError.message); return; }
-        if (!profileData) { setError('No profile found. Please log in again.'); return; }
+        if (!profileData) { setError('No profile found.'); return; }
+        
         setProfile(profileData);
-        // Auto-select the grade the student chose at sign-up
         if (profileData.grade_level) {
           setSelectedGrade(profileData.grade_level);
           const level = Object.keys(gradeMap).find(l => gradeMap[l].includes(profileData.grade_level));
           if (level) setSelectedLevel(level);
         }
       } catch (err: any) {
-        setError('Unexpected error: ' + (err?.message || err));
+        setError('Error: ' + (err?.message || err));
       }
     };
     loadData();
   }, []);
 
-  // Load subjects + lesson counts + progress
+  // 2. Load Subjects & Count Lessons
   useEffect(() => {
     const loadSubjects = async () => {
       if (!profile) return;
+
       const { data: subjectsData } = await supabase
         .from('subjects').select('*').eq('grade_level', selectedGrade);
 
+      if (!subjectsData || subjectsData.length === 0) {
+        setSubjects([]);
+        return;
+      }
+
+      const subjectIds = subjectsData.map((s: any) => s.id);
+
       const { data: lessonsData } = await supabase
-        .from('lessons').select('id, subject_id');
+        .from('lessons').select('id, subject_id').in('subject_id', subjectIds);
 
       const { data: progressData } = await supabase
         .from('user_progress').select('lesson_id').eq('user_id', profile.id).eq('is_completed', true);
 
       const completedIds = new Set((progressData || []).map((p: any) => p.lesson_id));
 
-      const processed = (subjectsData || []).map((subject: any) => {
+      const processed = subjectsData.map((subject: any) => {
         const subjectLessons = (lessonsData || []).filter((l: any) => l.subject_id === subject.id);
         const total = subjectLessons.length;
         const done = subjectLessons.filter((l: any) => completedIds.has(l.id)).length;
