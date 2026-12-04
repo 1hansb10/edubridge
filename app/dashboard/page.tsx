@@ -118,7 +118,7 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {subjects.map((subject) => (
+                    {subjects.map((subject) => (
             <Link key={subject.id} href={`/subjects/${subject.id}`}
               className="rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-md hover:border-violet-200 transition group">
               <div className="flex justify-between items-start mb-2">
@@ -126,10 +126,15 @@ export default function Dashboard() {
                 <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
               </div>
               <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
-             <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
-<div className="h-1 rounded-full bg-slate-100">
-  <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
-</div>full" /></div>
+              <div className="text-xs text-slate-500 mb-3">
+                {subject.completedLessons || 0} of {subject.totalLessons || 0} lessons
+              </div>
+              <div className="h-1 rounded-full bg-slate-100">
+                <div 
+                  className="h-full bg-violet-500 rounded-full transition-all" 
+                  style={{ width: `${subject.progressPercent || 0}%` }} 
+                />
+              </div>
             </Link>
           ))}
         </div>
