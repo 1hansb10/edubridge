@@ -23,15 +23,39 @@ export default function Dashboard() {
   const [selectedGrade, setSelectedGrade] = useState('Grade 8'); // Default to Grade 8
   const router = useRouter();
 
-  useEffect(() => {
-    const loadData = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.push('/'); return; }
-      const { data: profileData } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-      setProfile(profileData);
+    useEffect(() => {
+    const loadSubjects = async () => {
+      // 1. Get subjects for this grade
+      const { data: subjectsData } = await supabase.from('subjects').select('*').eq('grade_level', selectedGrade);
+      
+      if (subjectsData && profile) {
+        // 2. Get all lessons to count them
+        const { data: lessonsData } = await supabase.from('lessons').select('id, subject_id');
+        
+        // 3. Get the user's completed lessons
+        const { data: progressData } = await supabase.from('user_progress').select('lesson_id').eq('user_id', profile.id).eq('is_completed', true);
+        const completedLessonIds = new Set(progressData?.map((p: any) => p.lesson_id) || []);
+
+        // 4. Combine the data to calculate counts and progress
+        const processedSubjects = subjectsData.map(subject => {
+          const subjectLessons = lessonsData?.filter((l: any) => l.subject_id === subject.id) || [];
+          const totalLessons = subjectLessons.length;
+          const completedLessons = subjectLessons.filter((l: any) => completedLessonIds.has(l.id)).length;
+          const progressPercent = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
+
+          return {
+            ...subject,
+            totalLessons,
+            completedLessons,
+            progressPercent
+          };
+        });
+
+        setSubjects(processedSubjects);
+      }
     };
-    loadData();
-  }, []);
+    loadSubjects();
+  }, [selectedGrade, profile]);
 
   // Fetch subjects whenever the SELECTED GRADE changes
   useEffect(() => {
@@ -102,8 +126,10 @@ export default function Dashboard() {
                 <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
               </div>
               <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
-              <div className="text-xs text-slate-500 mb-3">0 of 0 lessons</div>
-              <div className="h-1 rounded-full bg-slate-100"><div className="h-full w-0 bg-violet-500 rounded-full" /></div>
+             <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
+<div className="h-1 rounded-full bg-slate-100">
+  <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
+</div>full" /></div>
             </Link>
           ))}
         </div>
