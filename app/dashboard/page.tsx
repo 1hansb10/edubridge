@@ -12,7 +12,7 @@ export default function Dashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [subjects, setSubjects] = useState<any[]>([]);
   const [stats, setStats] = useState({ totalLessons: 0, completedLessons: 0, percent: 0, subjectCount: 0 });
-  const [nextLessons, setNextLessons] = useState<any[]>([]);
+  const [incompleteLessons, setIncompleteLessons] = useState<any[]>([]);
   const [error, setError] = useState('');
   const router = useRouter();
 
@@ -57,12 +57,12 @@ export default function Dashboard() {
             subjectCount: subjectsData?.length || 0
           });
 
-          // 5. Get Upcoming Lessons (Incomplete)
-          const upcoming = (lessonsData || [])
+          // 5. Get Incomplete Lessons (for "Pick up where you left off")
+          const incomplete = (lessonsData || [])
             .filter((l: any) => !completedIds.has(l.id))
-            .slice(0, 5)
+            .slice(0, 4)
             .map((l: any) => ({ ...l, subject_name: nameById[l.subject_id] || 'General' }));
-          setNextLessons(upcoming);
+          setIncompleteLessons(incomplete);
 
           // 6. Process Subjects for Grid
           const processed = (subjectsData || []).map((subject: any) => {
@@ -90,7 +90,6 @@ export default function Dashboard() {
   );
   if (!profile) return <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-400">Loading...</div>;
 
-  const hero = nextLessons[0];
   const CIRC = 2 * Math.PI * 28;
 
   return (
@@ -115,21 +114,12 @@ export default function Dashboard() {
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-bold tracking-widest text-violet-200 mb-2">CONTINUE LEARNING</div>
-              <div className="text-xs text-violet-200 mb-1">Kenyan CBE · {profile.grade_level} · {hero ? hero.subject_name : '—'}</div>
-              <h2 className="text-2xl font-bold mb-1 truncate">{hero ? hero.title : "You're all caught up! 🎉"}</h2>
-              <p className="text-sm text-violet-200 mb-6">{hero ? 'Next up: ' + hero.title : 'Start a new lesson from your subjects.'}</p>
+              <div className="text-xs text-violet-200 mb-1">Kenyan CBE · {profile.grade_level}</div>
+              <h2 className="text-2xl font-bold mb-1">Keep up the great work! 🎉</h2>
+              <p className="text-sm text-violet-200 mb-6">You've completed {stats.completedLessons} of {stats.totalLessons} lessons</p>
               <div className="flex items-center gap-4">
-                {hero ? (
-                  <Link href={`/subjects/${hero.subject_id}`} className="inline-flex items-center gap-2 bg-white text-slate-900 rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-violet-50 transition">
-                    <Icon name="play" className="w-4 h-4" /> Resume lesson
-                  </Link>
-                ) : (
-                  <Link href="/subjects" className="inline-flex items-center gap-2 bg-white text-slate-900 rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-violet-50 transition">
-                    Browse subjects
-                  </Link>
-                )}
-                <Link href="/subjects" className="inline-flex items-center gap-1 text-sm font-semibold text-violet-100 hover:text-white">
-                  All subjects <Icon name="arrowRight" className="w-4 h-4" />
+                <Link href="/subjects" className="inline-flex items-center gap-2 bg-white text-slate-900 rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-violet-50 transition">
+                  <Icon name="book" className="w-4 h-4" /> Browse subjects
                 </Link>
               </div>
             </div>
@@ -169,67 +159,72 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Your top subjects (Takes up 2/3) */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-slate-900">Your subjects</h2>
-              <Link href="/subjects" className="text-xs font-semibold text-violet-600 hover:underline flex items-center gap-1">
-                View all <Icon name="arrowRight" className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            {subjects.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-slate-500 text-sm">No subjects added for {profile.grade_level} yet.</div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[...subjects]
-                  .sort((a, b) => b.progressPercent - a.progressPercent)
-                  .slice(0, 4)
-                  .map((subject) => (
-                    <Link key={subject.id} href={`/subjects/${subject.id}`}
-                      className="rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-md hover:border-violet-200 transition group">
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-[10px] font-bold tracking-widest text-slate-400">{code(subject.name)}</span>
-                        <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
-                      </div>
-                      <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
-                      <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
-                      <div className="h-1 rounded-full bg-slate-100">
-                        <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
-                      </div>
-                    </Link>
-                  ))}
-              </div>
-            )}
+        {/* Your top subjects */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-bold text-slate-900">Your subjects</h2>
+            <Link href="/subjects" className="text-xs font-semibold text-violet-600 hover:underline flex items-center gap-1">
+              View all <Icon name="arrowRight" className="w-3.5 h-3.5" />
+            </Link>
           </div>
-
-          {/* Pick up where you left off (Takes up 1/3) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 h-fit">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold text-slate-900">Pick up where you left off</h2>
-            </div>
-            {nextLessons.length === 0 ? (
-              <p className="text-sm text-slate-500 text-center py-6">Nothing pending — great work!</p>
-            ) : (
-              <div className="space-y-3">
-                {nextLessons.map((l) => (
-                  <Link key={l.id} href={`/subjects/${l.subject_id}`} className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg transition">
-                    <div className="w-9 h-9 rounded-lg bg-violet-100 flex items-center justify-center shrink-0">
-                      <Icon name="cap" className="w-4 h-4 text-violet-600" />
+          {subjects.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-slate-500 text-sm">No subjects added for {profile.grade_level} yet.</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...subjects]
+                .sort((a, b) => b.progressPercent - a.progressPercent)
+                .slice(0, 4)
+                .map((subject) => (
+                  <Link key={subject.id} href={`/subjects/${subject.id}`}
+                    className="rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-md hover:border-violet-200 transition group">
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-[10px] font-bold tracking-widest text-slate-400">{code(subject.name)}</span>
+                      <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-slate-900 truncate">{l.title}</div>
-                      <div className="text-xs text-slate-500">{l.subject_name}</div>
+                    <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
+                    <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
+                    <div className="h-1 rounded-full bg-slate-100">
+                      <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
                     </div>
-                    <Icon name="arrowRight" className="w-4 h-4 text-slate-300" />
                   </Link>
                 ))}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+        </div>
 
+        {/* Pick up where you left off */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-base font-bold text-slate-900">Pick up where you left off</h2>
+            <Link href="/subjects" className="text-xs font-semibold text-violet-600 hover:underline">
+              Lesson library
+            </Link>
+          </div>
+          {incompleteLessons.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-6">Nothing pending — great work! 🎉</p>
+          ) : (
+            <div className="space-y-4">
+              {incompleteLessons.map((lesson, index) => (
+                <Link 
+                  key={lesson.id} 
+                  href={`/subjects/${lesson.subject_id}`} 
+                  className="flex items-center gap-4 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 rounded-lg px-2 -mx-2 transition"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center shrink-0">
+                    <Icon name="cap" className="w-5 h-5 text-violet-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-semibold text-slate-900 truncate">{lesson.title}</div>
+                    <div className="text-xs text-slate-500">{lesson.subject_name}</div>
+                  </div>
+                  <div className="w-32 h-1.5 rounded-full bg-slate-100 hidden sm:block">
+                    <div className="h-full bg-cyan-500 rounded-full" style={{ width: index === 0 ? '75%' : '10%' }} />
+                  </div>
+                  <Icon name="arrowRight" className="w-4 h-4 text-slate-300" />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </AppShell>
