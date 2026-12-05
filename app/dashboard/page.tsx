@@ -172,7 +172,7 @@ export default function Dashboard() {
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* Your Subjects (Takes up 2/3) */}
+          {/* Your top subjects (Takes up 2/3) */}
           <div className="lg:col-span-2">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-slate-900">Your subjects</h2>
@@ -184,20 +184,23 @@ export default function Dashboard() {
               <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-slate-500 text-sm">No subjects added for {profile.grade_level} yet.</div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {subjects.map((subject) => (
-                  <Link key={subject.id} href={`/subjects/${subject.id}`}
-                    className="rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-md hover:border-violet-200 transition group">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-[10px] font-bold tracking-widest text-slate-400">{code(subject.name)}</span>
-                      <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
-                    </div>
-                    <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
-                    <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
-                    <div className="h-1 rounded-full bg-slate-100">
-                      <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
-                    </div>
-                  </Link>
-                ))}
+                {[...subjects]
+                  .sort((a, b) => b.progressPercent - a.progressPercent)
+                  .slice(0, 4)
+                  .map((subject) => (
+                    <Link key={subject.id} href={`/subjects/${subject.id}`}
+                      className="rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-md hover:border-violet-200 transition group">
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-[10px] font-bold tracking-widest text-slate-400">{code(subject.name)}</span>
+                        <Icon name="arrowUpRight" className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600" />
+                      </div>
+                      <div className="text-sm font-bold mb-1 text-slate-900">{subject.icon} {subject.name}</div>
+                      <div className="text-xs text-slate-500 mb-3">{subject.completedLessons} of {subject.totalLessons} lessons</div>
+                      <div className="h-1 rounded-full bg-slate-100">
+                        <div className="h-full bg-violet-500 rounded-full transition-all" style={{ width: `${subject.progressPercent}%` }} />
+                      </div>
+                    </Link>
+                  ))}
               </div>
             )}
           </div>
