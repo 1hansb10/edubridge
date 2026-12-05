@@ -49,11 +49,10 @@ export default function AppShell({ children, name, role }: { children: React.Rea
   const pathname = usePathname();
   const router = useRouter();
   const initial = (name?.trim()?.[0] || 'S').toUpperCase();
-  
+
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [userEmail, setUserEmail] = useState('');
 
-  // Fetch email for the dropdown
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -62,17 +61,11 @@ export default function AppShell({ children, name, role }: { children: React.Rea
     getUser();
   }, []);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = () => setShowProfileMenu(false);
     if (showProfileMenu) {
-      const timer = setTimeout(() => {
-        document.addEventListener('click', handleClickOutside);
-      }, 0);
-      return () => {
-        clearTimeout(timer);
-        document.removeEventListener('click', handleClickOutside);
-      };
+      const timer = setTimeout(() => document.addEventListener('click', handleClickOutside), 0);
+      return () => { clearTimeout(timer); document.removeEventListener('click', handleClickOutside); };
     }
   }, [showProfileMenu]);
 
@@ -83,8 +76,8 @@ export default function AppShell({ children, name, role }: { children: React.Rea
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Sidebar */}
-      <aside className="w-64 shrink-0 border-r border-slate-200 bg-white hidden lg:flex flex-col">
+      {/* Sidebar — compact floating card, no empty stretch */}
+      <aside className="w-64 shrink-0 self-start m-4 rounded-2xl border border-slate-200 bg-white shadow-sm hidden lg:flex flex-col">
         <div className="p-5 flex items-center gap-3 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
             <Icon name="cap" className="w-5 h-5 text-white" />
@@ -98,9 +91,9 @@ export default function AppShell({ children, name, role }: { children: React.Rea
         </div>
 
         <div className="px-5 pt-5 pb-2 text-[11px] font-semibold tracking-widest text-slate-400">STUDENT</div>
-        <nav className="px-3 space-y-1 flex-1">
+        <nav className="px-3 space-y-1">
           {navItems.map((item) => {
-            const active = item.href !== '#' && pathname === item.href;
+            const active = pathname === item.href;
             return (
               <Link key={item.label} href={item.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
@@ -113,7 +106,7 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           })}
         </nav>
 
-        <div className="m-4 p-4 rounded-2xl bg-violet-50 border border-violet-100">
+        <div className="mx-4 my-4 p-4 rounded-2xl bg-violet-50 border border-violet-100">
           <div className="flex items-center gap-2 mb-2">
             <Icon name="spark" className="w-4 h-4 text-violet-600" />
             <span className="font-bold text-sm text-slate-900">AI Tutor</span>
@@ -124,7 +117,7 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           </button>
         </div>
 
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 pt-3 border-t border-slate-100">
           <button onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition">
             <Icon name="logOut" className="w-5 h-5" />
@@ -135,24 +128,18 @@ export default function AppShell({ children, name, role }: { children: React.Rea
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
         <header className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 gap-4">
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full max-w-md">
             <Icon name="search" className="w-4 h-4 text-slate-400" />
             <input placeholder="Search lessons, topics, videos..." className="bg-transparent outline-none text-sm w-full placeholder:text-slate-400" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-600 rounded-full px-3 py-1.5 text-xs font-semibold">
-              <Icon name="flame" className="w-4 h-4" /> 1 day streak
-            </div>
             <button className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
               <Icon name="bell" className="w-5 h-5" />
             </button>
-            
-            {/* Profile Dropdown */}
             <div className="relative">
-              <button 
-                onClick={(e) => { e.stopPropagation(); setShowProfileMenu(!showProfileMenu); }} 
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowProfileMenu(!showProfileMenu); }}
                 className="flex items-center gap-2 hover:bg-slate-50 rounded-full p-1 transition"
               >
                 <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">{initial}</div>
@@ -161,34 +148,18 @@ export default function AppShell({ children, name, role }: { children: React.Rea
                   <div className="text-xs text-slate-400 capitalize">{role}</div>
                 </div>
               </button>
-              
               {showProfileMenu && (
                 <div className="absolute right-0 top-12 w-64 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-50">
                   <div className="px-4 py-2 border-b border-slate-100">
                     <div className="text-xs text-slate-500 truncate">{userEmail || 'Loading...'}</div>
                   </div>
-                  <Link 
-                    href="/settings" 
-                    onClick={() => setShowProfileMenu(false)} 
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <Icon name="user" className="w-4 h-4" />
-                    Profile and settings
+                  <Link href="/settings" onClick={() => setShowProfileMenu(false)}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                    <Icon name="user" className="w-4 h-4" /> Profile and settings
                   </Link>
-                  <Link 
-                    href="/coming-soon" 
-                    onClick={() => setShowProfileMenu(false)} 
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <Icon name="spark" className="w-4 h-4" />
-                    Plans
-                  </Link>
-                  <button 
-                    onClick={handleLogout} 
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 text-left"
-                  >
-                    <Icon name="logOut" className="w-4 h-4" />
-                    Sign out
+                  <button onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 text-left">
+                    <Icon name="logOut" className="w-4 h-4" /> Sign out
                   </button>
                 </div>
               )}
