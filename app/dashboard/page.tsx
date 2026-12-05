@@ -28,7 +28,17 @@ export default function Dashboard() {
         setProfile(profileData);
 
         if (profileData.grade_level) {
-          const { data: subjectsData } = await supabase.from('subjects').select('*').eq('grade_level', profileData.grade_level);
+          // 1. Get all subjects for this grade
+          const { data: allSubjects } = await supabase.from('subjects').select('*').eq('grade_level', profileData.grade_level);
+          
+          // 2. Filter to ONLY the subjects the user chose
+          const chosen = (profileData.selected_subjects || []).map((s: string) => s.trim().toLowerCase());
+          let subjectsData = allSubjects;
+          
+          if (chosen.length > 0 && allSubjects) {
+            subjectsData = allSubjects.filter((s: any) => chosen.includes(s.name.toLowerCase()));
+          }
+
           const subjectIds = (subjectsData || []).map((s: any) => s.id);
           const nameById: Record<string, string> = {};
           (subjectsData || []).forEach((s: any) => { nameById[s.id] = s.name; });
