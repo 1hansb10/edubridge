@@ -38,9 +38,9 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: 'grid' },
   { label: 'My Subjects', href: '/subjects', icon: 'book' },
-  { label: 'Notes', href: '/coming-soon', icon: 'text' },
+  { label: 'Notes', href: '/notes', icon: 'text' },
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
-  { label: 'Practice', href: '/practice', icon: 'pencil' },
+  { label: 'Quizzes', href: '/practice', icon: 'pencil' },
   { label: 'Examinations', href: '/examinations', icon: 'doc' },
 ];
 
@@ -75,8 +75,6 @@ export default function AppShell({ children, name, role }: { children: React.Rea
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
-      
-      {/* Sidebar */}
       <aside className="w-64 shrink-0 m-4 mr-0 rounded-2xl border border-slate-200 bg-white shadow-sm hidden lg:flex flex-col h-[calc(100vh-2rem)]">
         <div className="p-5 flex items-center gap-3 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
@@ -126,7 +124,6 @@ export default function AppShell({ children, name, role }: { children: React.Rea
         </div>
       </aside>
 
-      {/* Main Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         <header className="h-16 shrink-0 border-b border-slate-200 bg-white flex items-center justify-between px-6 gap-4">
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full max-w-md">
