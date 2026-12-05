@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -25,6 +26,7 @@ export function Icon({ name, className }: { name: string; className?: string }) 
     target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
     award: <><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></>,
     logOut: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></>,
+    user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
   };
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -47,6 +49,32 @@ export default function AppShell({ children, name, role }: { children: React.Rea
   const pathname = usePathname();
   const router = useRouter();
   const initial = (name?.trim()?.[0] || 'S').toUpperCase();
+  
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
+
+  // Fetch email for the dropdown
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) setUserEmail(user.email || '');
+    };
+    getUser();
+  }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setShowProfileMenu(false);
+    if (showProfileMenu) {
+      const timer = setTimeout(() => {
+        document.addEventListener('click', handleClickOutside);
+      }, 0);
+      return () => {
+        clearTimeout(timer);
+        document.removeEventListener('click', handleClickOutside);
+      };
+    }
+  }, [showProfileMenu]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -96,7 +124,6 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           </button>
         </div>
 
-        {/* Logout button at the bottom of the sidebar */}
         <div className="px-4 pb-4">
           <button onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition">
@@ -121,17 +148,50 @@ export default function AppShell({ children, name, role }: { children: React.Rea
             <button className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
               <Icon name="bell" className="w-5 h-5" />
             </button>
-            {/* Logout icon button (works on mobile too) */}
-            <button onClick={handleLogout} title="Log out"
-              className="w-9 h-9 rounded-full hover:bg-red-50 flex items-center justify-center text-slate-500 hover:text-red-500 transition">
-              <Icon name="logOut" className="w-5 h-5" />
-            </button>
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">{initial}</div>
-              <div className="hidden md:block leading-tight">
-                <div className="text-sm font-bold">{name}</div>
-                <div className="text-xs text-slate-400 capitalize">{role}</div>
-              </div>
+            
+            {/* Profile Dropdown */}
+            <div className="relative">
+              <button 
+                onClick={(e) => { e.stopPropagation(); setShowProfileMenu(!showProfileMenu); }} 
+                className="flex items-center gap-2 hover:bg-slate-50 rounded-full p-1 transition"
+              >
+                <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">{initial}</div>
+                <div className="hidden md:block leading-tight text-left">
+                  <div className="text-sm font-bold">{name}</div>
+                  <div className="text-xs text-slate-400 capitalize">{role}</div>
+                </div>
+              </button>
+              
+              {showProfileMenu && (
+                <div className="absolute right-0 top-12 w-64 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-50">
+                  <div className="px-4 py-2 border-b border-slate-100">
+                    <div className="text-xs text-slate-500 truncate">{userEmail || 'Loading...'}</div>
+                  </div>
+                  <Link 
+                    href="/settings" 
+                    onClick={() => setShowProfileMenu(false)} 
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    <Icon name="user" className="w-4 h-4" />
+                    Profile and settings
+                  </Link>
+                  <Link 
+                    href="/coming-soon" 
+                    onClick={() => setShowProfileMenu(false)} 
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    <Icon name="spark" className="w-4 h-4" />
+                    Plans
+                  </Link>
+                  <button 
+                    onClick={handleLogout} 
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 text-left"
+                  >
+                    <Icon name="logOut" className="w-4 h-4" />
+                    Sign out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

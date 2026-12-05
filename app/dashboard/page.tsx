@@ -14,34 +14,17 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const router = useRouter();
 
+  // Load profile
   useEffect(() => {
     const loadData = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) { router.push('/'); return; }
-        
-        const { data: profileData } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user) { router.push('/'); return; }
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles').select('*').eq('id', user.id).single();
+        if (profileError) { setError('Profile error: ' + profileError.message); return; }
         if (!profileData) { setError('No profile found.'); return; }
-        
         setProfile(profileData);
-
-        // Fetch subjects ONLY for their specific grade
-        const { data: subjectsData } = await supabase
-          .from('subjects').select('*').eq('grade_level', profileData.grade_level);
-
-        if (subjectsData) {
-          const { data: lessonsData } = await supabase.from('lessons').select('id, subject_id');
-          const { data: progressData } = await supabase.from('user_progress').select('lesson_id').eq('user_id', user.id).eq('is_completed', true);
-          const completedIds = new Set((progressData || []).map((p: any) => p.lesson_id));
-
-          const processed = subjectsData.map((subject: any) => {
-            const subjectLessons = (lessonsData || []).filter((l: any) => l.subject_id === subject.id);
-            const total = subjectLessons.length;
-            const done = subjectLessons.filter((l: any) => completedIds.has(l.id)).length;
-            return { ...subject, totalLessons: total, completedLessons: done, progressPercent: total > 0 ? (done / total) * 100 : 0 };
-          });
-          setSubjects(processed);
-        }
       } catch (err: any) {
         setError('Error: ' + (err?.message || err));
       }
@@ -49,22 +32,72 @@ export default function Dashboard() {
     loadData();
   }, []);
 
-  if (error) return <div className="flex min-h-screen items-center justify-center text-red-600">{error}</div>;
-  if (!profile) return <div className="flex min-h-screen items-center justify-center text-slate-400">Loading...</div>;
+  // Load subjects for THIS grade only
+  useEffect(() => {
+    const loadSubjects = async () => {
+      if (!profile?.grade_level) return;
+
+      const { data: subjectsData } = await supabase
+        .from('subjects').select('*').eq('grade_level', profile.grade_level);
+
+      if (!subjectsData || subjectsData.length === 0) {
+        setSubjects([]);
+        return;
+      }
+
+      const subjectIds = subjectsData.map((s: any) => s.id);
+
+      const { data: lessonsData } = await supabase
+        .from('lessons').select('id, subject_id').in('subject_id', subjectIds);
+
+      const { data: progressData } = await supabase
+        .from('user_progress').select('lesson_id').eq('user_id', profile.id).eq('is_completed', true);
+
+      const completedIds = new Set((progressData || []).map((p: any) => p.lesson_id));
+
+      const processed = subjectsData.map((subject: any) => {
+        const subjectLessons = (lessonsData || []).filter((l: any) => l.subject_id === subject.id);
+        const total = subjectLessons.length;
+        const done = subjectLessons.filter((l: any) => completedIds.has(l.id)).length;
+        return { ...subject, totalLessons: total, completedLessons: done, progressPercent: total > 0 ? (done / total) * 100 : 0 };
+      });
+
+      setSubjects(processed);
+    };
+    loadSubjects();
+  }, [profile]);
+
+  if (error) return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 text-center p-4">
+      <div>
+        <p className="text-red-600 mb-4">{error}</p>
+        <a href="/" className="text-violet-600 underline">Back to Login</a>
+      </div>
+    </div>
+  );
+
+  if (!profile) return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-400">Loading...</div>
+  );
 
   return (
     <AppShell name={profile.full_name} role={profile.role}>
-      <div className="mb-8">
-        <div className="text-[11px] font-bold tracking-widest text-violet-600 mb-1">STUDENT DASHBOARD</div>
-        <h1 className="text-2xl font-bold text-slate-900">Karibu, {profile.full_name}</h1>
-        <p className="text-slate-500 mt-1">Kenyan CBE · <span className="font-semibold text-slate-700">{profile.grade_level}</span> · Your School</p>
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <div className="text-[11px] font-bold tracking-widest text-violet-600 mb-1">STUDENT DASHBOARD</div>
+          <h1 className="text-2xl font-bold text-slate-900">Karibu, {profile.full_name}</h1>
+          <p className="text-slate-500 text-sm mt-0.5">Kenyan CBE · {profile.grade_level} · Your school</p>
+        </div>
+        <Link href="/settings" className="text-xs font-semibold text-violet-600 hover:underline">
+          Change Grade →
+        </Link>
       </div>
 
-      <h2 className="text-base font-bold text-slate-900 mb-4">Your Subjects</h2>
+      <h2 className="text-base font-bold text-slate-900 mb-4">{profile.grade_level} Subjects</h2>
 
       {subjects.length === 0 ? (
         <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-slate-500 text-sm">
-          No subjects available for {profile.grade_level} yet.
+          No subjects added for {profile.grade_level} yet.
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
