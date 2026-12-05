@@ -38,7 +38,6 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: 'grid' },
   { label: 'My Subjects', href: '/subjects', icon: 'book' },
-  { label: 'Lessons', href: '/coming-soon', icon: 'cap' },
   { label: 'Textbooks', href: '/coming-soon', icon: 'text' },
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
   { label: 'Practice', href: '/practice', icon: 'pencil' },
@@ -75,10 +74,9 @@ export default function AppShell({ children, name, role }: { children: React.Rea
   };
 
   return (
-    // CHANGE 1: Lock the whole screen height so the body doesn't scroll
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
       
-      {/* CHANGE 2: Sidebar is now a fixed height card that stays put */}
+      {/* Sidebar */}
       <aside className="w-64 shrink-0 m-4 mr-0 rounded-2xl border border-slate-200 bg-white shadow-sm hidden lg:flex flex-col h-[calc(100vh-2rem)]">
         <div className="p-5 flex items-center gap-3 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
@@ -169,7 +167,6 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           </div>
         </header>
 
-        {/* CHANGE 3: Only this middle part scrolls now */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           {children}
         </main>
