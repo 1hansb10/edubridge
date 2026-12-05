@@ -111,7 +111,7 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           </div>
           <p className="text-xs text-slate-500 mb-3">Stuck on a concept? Ask for a step-by-step explanation.</p>
           <button className="w-full bg-white border border-slate-200 rounded-lg py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            Open tutor
+            Coming soon
           </button>
         </div>
 
