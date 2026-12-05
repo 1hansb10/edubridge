@@ -40,20 +40,18 @@ export default function SignUpPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // FIX 1: Fetch subjects for Grade 10, 11, and 12 (since we renamed Senior Secondary)
-    useEffect(() => {
-     const fetchSubjects = async () => {
-       const { data } = await supabase.from('subjects').select('name').in('grade_level', ['Grade 10', 'Grade 11', 'Grade 12']);
-       if (data) {
-         // This removes all duplicate names
-         const uniqueNames = [...new Set(data.map(item => item.name))];
-         // Convert them back to the format the buttons expect
-         const uniqueSubjects = uniqueNames.map(name => ({ name }));
-         setAvailableSubjects(uniqueSubjects);
-       }
-     };
-     fetchSubjects();
-   }, []);
+  // Fetch subjects for Grade 10, 11, and 12
+  useEffect(() => {
+    const fetchSubjects = async () => {
+      const { data } = await supabase.from('subjects').select('name').in('grade_level', ['Grade 10', 'Grade 11', 'Grade 12']);
+      if (data) {
+        const uniqueNames = [...new Set(data.map(item => item.name))];
+        const uniqueSubjects = uniqueNames.map(name => ({ name }));
+        setAvailableSubjects(uniqueSubjects);
+      }
+    };
+    fetchSubjects();
+  }, []);
 
   // Password Strength Logic
   const getStrength = (pass: string) => {
@@ -95,16 +93,17 @@ export default function SignUpPage() {
       if (authError) throw authError;
       if (!authData.user) throw new Error('Signup failed. Please try again.');
 
-        // 3. Update Profile Data (trigger already created the row)
-         // 3. Update Profile Data (trigger already created the row)
+      // 3. Update Profile Data with BOTH preferred_subjects AND selected_subjects
       const { error: profileError } = await supabase.from('profiles').update({
         full_name: fullName,
         username: username.toLowerCase(),
         school_name: schoolName,
         county: county,
         grade_level: gradeLevel,
-        preferred_subjects: preferredSubjects
+        preferred_subjects: preferredSubjects,
+        selected_subjects: preferredSubjects // Save to the new column
       }).eq('id', authData.user.id);
+      
       if (profileError) throw profileError;
 
       // 4. Auto-Login
@@ -122,7 +121,6 @@ export default function SignUpPage() {
     }
   };
 
-  // Reusable input class to fix visibility issues
   const inputClass = "w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500";
 
   return (
@@ -221,17 +219,16 @@ export default function SignUpPage() {
                   {counties.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
                 
-                {/* Made Grade Required */}
                 <select value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} required className={inputClass}>
                   <option value="">Select Grade *</option>
                   {grades.map(g => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
               
-              {/* FIX 2 & 3: Only show subjects if they select Senior School, and renamed label */}
+              {/* Subject picker for Senior School only */}
               {['Grade 10', 'Grade 11', 'Grade 12'].includes(gradeLevel) && (
                 <div className="mt-4 p-4 bg-violet-50 rounded-xl border border-violet-100">
-                  <p className="text-xs font-bold text-violet-700 mb-2">Subject selection:</p>
+                  <p className="text-xs font-bold text-violet-700 mb-2">Select your subjects:</p>
                   <div className="flex flex-wrap gap-2">
                     {availableSubjects.map(s => (
                       <button key={s.name} type="button" onClick={() => toggleSubject(s.name)}
