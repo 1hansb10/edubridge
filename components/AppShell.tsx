@@ -40,7 +40,7 @@ const navItems = [
   { label: 'Textbooks', href: '/coming-soon', icon: 'text' },
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
   { label: 'Practice', href: '/practice', icon: 'pencil' },
-  { label: 'Examinations', href: '/coming-soon', icon: 'doc' },
+  { label: 'Examinations', href: '/examinations', icon: 'doc' },
 ];
 
 export default function AppShell({ children, name, role }: { children: React.ReactNode; name: string; role: string }) {
