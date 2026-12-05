@@ -75,9 +75,11 @@ export default function AppShell({ children, name, role }: { children: React.Rea
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Sidebar — compact floating card, no empty stretch */}
-      <aside className="w-64 shrink-0 self-start m-4 rounded-2xl border border-slate-200 bg-white shadow-sm hidden lg:flex flex-col">
+    // CHANGE 1: Lock the whole screen height so the body doesn't scroll
+    <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
+      
+      {/* CHANGE 2: Sidebar is now a fixed height card that stays put */}
+      <aside className="w-64 shrink-0 m-4 mr-0 rounded-2xl border border-slate-200 bg-white shadow-sm hidden lg:flex flex-col h-[calc(100vh-2rem)]">
         <div className="p-5 flex items-center gap-3 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
             <Icon name="cap" className="w-5 h-5 text-white" />
@@ -91,7 +93,7 @@ export default function AppShell({ children, name, role }: { children: React.Rea
         </div>
 
         <div className="px-5 pt-5 pb-2 text-[11px] font-semibold tracking-widest text-slate-400">STUDENT</div>
-        <nav className="px-3 space-y-1">
+        <nav className="px-3 space-y-1 flex-1 overflow-y-auto">
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (
@@ -126,9 +128,9 @@ export default function AppShell({ children, name, role }: { children: React.Rea
         </div>
       </aside>
 
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 gap-4">
+      {/* Main Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        <header className="h-16 shrink-0 border-b border-slate-200 bg-white flex items-center justify-between px-6 gap-4">
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full max-w-md">
             <Icon name="search" className="w-4 h-4 text-slate-400" />
             <input placeholder="Search lessons, topics, videos..." className="bg-transparent outline-none text-sm w-full placeholder:text-slate-400" />
@@ -167,7 +169,10 @@ export default function AppShell({ children, name, role }: { children: React.Rea
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">{children}</main>
+        {/* CHANGE 3: Only this middle part scrolls now */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
