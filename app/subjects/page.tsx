@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppShell, { Icon } from '@/components/AppShell';
+import Loader from '@/components/Loader';
 
 const code = (name: string) => name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
 
@@ -18,14 +19,10 @@ export default function SubjectsPage() {
     const loadData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push('/'); return; }
-
-      const { data: profileData } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single();
+      const { data: profileData } = await supabase.from('profiles').select('*').eq('id', user.id).single();
       setProfile(profileData);
-
       if (profileData?.grade_level) {
-        const { data: subjectsData } = await supabase
-          .from('subjects').select('*').eq('grade_level', profileData.grade_level);
+        const { data: subjectsData } = await supabase.from('subjects').select('*').eq('grade_level', profileData.grade_level);
         setSubjects(subjectsData || []);
       }
       setLoading(false);
@@ -33,7 +30,7 @@ export default function SubjectsPage() {
     loadData();
   }, []);
 
-  if (loading) return <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-400">Loading...</div>;
+  if (loading) return <Loader />;
   if (!profile) return null;
 
   return (
@@ -42,13 +39,9 @@ export default function SubjectsPage() {
         <div>
           <div className="text-[11px] font-bold tracking-widest text-violet-600 mb-1">CURRICULUM</div>
           <h1 className="text-2xl font-bold text-slate-900">My Subjects</h1>
-          <p className="text-slate-500 mt-1">
-            Kenyan CBE · {profile.grade_level}. Every subject opens its own lesson pathway.
-          </p>
+          <p className="text-slate-500 mt-1">Kenyan CBE · {profile.grade_level}. Every subject opens its own lesson pathway.</p>
         </div>
-        <Link href="/settings" className="text-xs font-semibold text-violet-600 hover:underline">
-          Change Grade →
-        </Link>
+        <Link href="/settings" className="text-xs font-semibold text-violet-600 hover:underline">Change Grade →</Link>
       </div>
 
       {subjects.length === 0 ? (
@@ -59,8 +52,7 @@ export default function SubjectsPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {subjects.map((subject) => (
-            <Link key={subject.id} href={`/subjects/${subject.id}`}
-              className="rounded-2xl bg-white border border-slate-200 p-5 hover:shadow-md hover:border-violet-200 transition group">
+            <Link key={subject.id} href={`/subjects/${subject.id}`} className="rounded-2xl bg-white border border-slate-200 p-5 hover:shadow-md hover:border-violet-200 transition group">
               <div className="flex justify-between items-start mb-3">
                 <span className="text-[10px] font-bold tracking-widest text-slate-400">{code(subject.name)}</span>
                 <Icon name="arrowUpRight" className="w-4 h-4 text-slate-300 group-hover:text-violet-600" />
