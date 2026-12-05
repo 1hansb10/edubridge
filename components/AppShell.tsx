@@ -38,7 +38,7 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: 'grid' },
   { label: 'My Subjects', href: '/subjects', icon: 'book' },
-  { label: 'Textbooks', href: '/coming-soon', icon: 'text' },
+  { label: 'Notes', href: '/coming-soon', icon: 'text' },
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
   { label: 'Practice', href: '/practice', icon: 'pencil' },
   { label: 'Examinations', href: '/examinations', icon: 'doc' },
