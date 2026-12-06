@@ -28,8 +28,8 @@ export default function Dashboard() {
         if (profileData.grade_level) {
           const { data: allSubjects } = await supabase.from('subjects').select('*').eq('grade_level', profileData.grade_level);
           
-          // Filter logic
-          const chosen = (profileData.selected_subjects || []).map((s: string) => s.trim().toLowerCase());
+          // Use preferred_subjects (which is actually being saved)
+          const chosen = (profileData.preferred_subjects || []).map((s: string) => s.trim().toLowerCase());
           let subjectsData = allSubjects;
           if (chosen.length > 0 && allSubjects) {
             subjectsData = allSubjects.filter((s: any) => chosen.includes(s.name.toLowerCase()));

@@ -1,5 +1,4 @@
 'use client';
-
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
@@ -26,14 +25,13 @@ export default function SettingsPage() {
       setProfile(profileData);
       if (profileData) {
         setSelectedGrade(profileData.grade_level || '');
-        setSelectedSubjects(profileData.selected_subjects || []);
+        setSelectedSubjects(profileData.preferred_subjects || []);
       }
       setLoading(false);
     };
     loadData();
   }, []);
 
-  // Fetch subjects when grade changes
   useEffect(() => {
     const fetchSubjects = async () => {
       if (!selectedGrade) return;
@@ -56,7 +54,7 @@ export default function SettingsPage() {
     setMessage('');
     const { error } = await supabase.from('profiles').update({ 
       grade_level: selectedGrade,
-      selected_subjects: selectedSubjects 
+      preferred_subjects: selectedSubjects
     }).eq('id', profile.id);
     
     if (error) { setMessage('Error: ' + error.message); }

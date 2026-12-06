@@ -22,7 +22,8 @@ export default function SubjectsPage() {
       setProfile(profileData);
       if (profileData?.grade_level) {
         const { data: allSubjects } = await supabase.from('subjects').select('*').eq('grade_level', profileData.grade_level);
-        const chosen = (profileData.selected_subjects || []).map((s: string) => s.trim().toLowerCase());
+        // Use preferred_subjects
+        const chosen = (profileData.preferred_subjects || []).map((s: string) => s.trim().toLowerCase());
         if (chosen.length > 0 && allSubjects) {
           setSubjects(allSubjects.filter((s: any) => chosen.includes(s.name.toLowerCase())));
         } else {
