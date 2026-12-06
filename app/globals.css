@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
+/* This magic line tells Tailwind to ONLY use dark mode if we add the word "dark" to the HTML. Since we never do, dark mode is turned off forever! */
+@custom-variant dark (&:is(.dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  color-scheme: light;
 }
 
 @theme inline {
