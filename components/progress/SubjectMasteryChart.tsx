@@ -17,7 +17,7 @@ export default function SubjectMasteryChart({ data }: { data: SubjectMastery[] }
         <Tooltip
           cursor={{ fill: 'rgba(148,163,184,0.1)' }}
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', fontSize: 12 }}
-          formatter={(v: number, _n, p: any) => [`${v}% · ${CBE_LEVELS[p.payload.level].label}`, 'Mastery']}
+          formatter={(v: any, _n: any, p: any) => [`${v}% · ${CBE_LEVELS[p.payload.level].label}`, 'Mastery']}
         />
         <Bar dataKey="mastery_pct" radius={[0, 6, 6, 0]}>
           {chart.map(s => <Cell key={s.subject_id} fill={CBE_LEVELS[s.level].hex} />)}

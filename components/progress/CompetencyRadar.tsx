@@ -12,7 +12,7 @@ export default function CompetencyRadar({ data }: { data: CompetencyMastery[] })
           <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fill: '#9ca3af' }} />
           <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
           <Radar dataKey="value" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.35} />
-          <Tooltip formatter={(v: number) => [`${v}%`, 'Mastery']}
+          <Tooltip formatter={(v: any) => [`${v}%`, 'Mastery']}
             contentStyle={{ borderRadius: 10, fontSize: 12 }} />
         </RadarChart>
       </ResponsiveContainer>

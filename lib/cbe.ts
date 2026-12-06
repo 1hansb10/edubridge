@@ -1,4 +1,4 @@
-import type { CbeLevel } from '@/types/analytics';
+export type CbeLevel = 'EE' | 'ME' | 'AE' | 'BE';
 
 export const CBE_LEVELS: Record<CbeLevel, {
   label: string;
