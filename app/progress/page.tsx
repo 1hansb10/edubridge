@@ -9,7 +9,9 @@ export const metadata = { title: 'My Progress | EduBridge' };
 
 export default async function ProgressPage() {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
+  
+  // Changed this from '/login' to '/' because you don't have a login page yet!
+  if (!user) redirect('/'); 
 
   const { count: completedLessons } = await supabase
     .from('user_lesson_progress')
