@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-// Kenyan Counties List
 const counties = [
   "Mombasa", "Kwale", "Kilifi", "Tana River", "Lamu", "Taita-Taveta", "Garissa", "Wajir", "Mandera", "Marsabit",
   "Isiolo", "Meru", "Tharaka-Nithi", "Embu", "Kitui", "Machakos", "Makueni", "Nyandarua", "Nyeri", "Kirinyaga",
@@ -14,13 +13,10 @@ const counties = [
   "Bungoma", "Busia", "Siaya", "Kisumu", "Homa Bay", "Migori", "Kisii", "Nyamira", "Nairobi"
 ];
 
-// CBE Grades
 const grades = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
 
 export default function SignUpPage() {
   const router = useRouter();
-  
-  // Form State
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
@@ -31,8 +27,6 @@ export default function SignUpPage() {
   const [gradeLevel, setGradeLevel] = useState('');
   const [preferredSubjects, setPreferredSubjects] = useState<string[]>([]);
   const [availableSubjects, setAvailableSubjects] = useState<any[]>([]);
-  
-  // UI State
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -40,20 +34,23 @@ export default function SignUpPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Fetch subjects for Grade 10, 11, and 12
+  // DYNAMIC: Fetch subjects based on the selected grade
   useEffect(() => {
     const fetchSubjects = async () => {
-      const { data } = await supabase.from('subjects').select('name').in('grade_level', ['Grade 10', 'Grade 11', 'Grade 12']);
+      if (!gradeLevel) {
+        setAvailableSubjects([]);
+        return;
+      }
+      const { data } = await supabase.from('subjects').select('name').eq('grade_level', gradeLevel);
       if (data) {
         const uniqueNames = [...new Set(data.map(item => item.name))];
-        const uniqueSubjects = uniqueNames.map(name => ({ name }));
-        setAvailableSubjects(uniqueSubjects);
+        setAvailableSubjects(uniqueNames.map(name => ({ name })));
+        setPreferredSubjects([]); // Reset selection when grade changes
       }
     };
     fetchSubjects();
-  }, []);
+  }, [gradeLevel]);
 
-  // Password Strength Logic
   const getStrength = (pass: string) => {
     let score = 0;
     if (pass.length >= 8) score++;
@@ -67,9 +64,7 @@ export default function SignUpPage() {
   const strengthLabels = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'];
 
   const toggleSubject = (name: string) => {
-    setPreferredSubjects(prev => 
-      prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name]
-    );
+    setPreferredSubjects(prev => prev.includes(name) ? prev.filter(s => s !== name) : [...prev, name]);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -77,23 +72,17 @@ export default function SignUpPage() {
     setError('');
     setLoading(true);
 
-    // 1. Client-side Validation
     if (password !== confirmPassword) { setError('Passwords do not match.'); setLoading(false); return; }
-    if (strength < 2) { setError('Password is too weak. Use at least 8 characters, a number, and a capital letter.'); setLoading(false); return; }
+    if (strength < 2) { setError('Password is too weak.'); setLoading(false); return; }
     if (!acceptTerms) { setError('You must accept the Terms of Service.'); setLoading(false); return; }
 
     try {
-      // 2. Create Auth User
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName } }
+        email, password, options: { data: { full_name: fullName } }
       });
-
       if (authError) throw authError;
-      if (!authData.user) throw new Error('Signup failed. Please try again.');
+      if (!authData.user) throw new Error('Signup failed.');
 
-      // 3. Update Profile Data with BOTH preferred_subjects AND selected_subjects
       const { error: profileError } = await supabase.from('profiles').update({
         full_name: fullName,
         username: username.toLowerCase(),
@@ -101,21 +90,18 @@ export default function SignUpPage() {
         county: county,
         grade_level: gradeLevel,
         preferred_subjects: preferredSubjects,
-        selected_subjects: preferredSubjects // Save to the new column
+        selected_subjects: preferredSubjects // Saves to the new column
       }).eq('id', authData.user.id);
-      
       if (profileError) throw profileError;
 
-      // 4. Auto-Login
       const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
       if (loginError) throw loginError;
 
       setSuccess('Account created successfully! Redirecting...');
       setTimeout(() => router.push('/dashboard'), 1500);
-
     } catch (err: any) {
       if (err.message?.includes('duplicate')) setError('An account with this email or username already exists.');
-      else setError(err.message || 'Something went wrong. Please try again.');
+      else setError(err.message || 'Something went wrong.');
     } finally {
       setLoading(false);
     }
@@ -125,7 +111,6 @@ export default function SignUpPage() {
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      {/* Left Side: Branding */}
       <div className="hidden lg:flex w-1/2 bg-white border-r border-slate-200 flex-col justify-between p-12 relative overflow-hidden">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
@@ -136,22 +121,13 @@ export default function SignUpPage() {
             <div className="text-[10px] tracking-widest text-slate-400 font-semibold mt-1">KENYAN CBE</div>
           </div>
         </div>
-
         <div className="relative z-10">
-          <h1 className="text-4xl font-bold text-slate-900 mb-4 leading-tight">
-            Start your <br/>
-            <span className="text-violet-600">learning journey</span> <br/>
-            today.
-          </h1>
-          <p className="text-slate-500 text-lg max-w-md">
-            Join thousands of Kenyan students mastering the Competency-Based Curriculum with interactive lessons and quizzes.
-          </p>
+          <h1 className="text-4xl font-bold text-slate-900 mb-4 leading-tight">Start your <br/><span className="text-violet-600">learning journey</span> <br/>today.</h1>
+          <p className="text-slate-500 text-lg max-w-md">Join thousands of Kenyan students mastering the Competency-Based Curriculum.</p>
         </div>
-        
         <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-violet-100 rounded-full blur-3xl opacity-50"></div>
       </div>
 
-      {/* Right Side: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-12 overflow-y-auto">
         <div className="w-full max-w-lg">
           <div className="lg:hidden flex items-center gap-3 mb-8">
@@ -165,7 +141,6 @@ export default function SignUpPage() {
           <p className="text-slate-500 mb-6">Fill in your details to get started.</p>
 
           <form onSubmit={handleSignUp} className="space-y-4">
-            {/* Row 1: Name & Username */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 mb-1">FULL NAME *</label>
@@ -177,13 +152,11 @@ export default function SignUpPage() {
               </div>
             </div>
 
-            {/* Email */}
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-1">EMAIL ADDRESS *</label>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={inputClass} placeholder="student@school.com" />
             </div>
 
-            {/* Passwords */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 mb-1">PASSWORD *</label>
@@ -209,7 +182,6 @@ export default function SignUpPage() {
               </div>
             </div>
 
-            {/* Student Info */}
             <div className="pt-2 border-t border-slate-100">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Student Profile</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -218,17 +190,16 @@ export default function SignUpPage() {
                   <option value="">Select County (Optional)</option>
                   {counties.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
-                
                 <select value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} required className={inputClass}>
                   <option value="">Select Grade *</option>
                   {grades.map(g => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
               
-              {/* Subject picker for Senior School only */}
-              {['Grade 10', 'Grade 11', 'Grade 12'].includes(gradeLevel) && (
+              {/* Dynamic Subject Picker */}
+              {gradeLevel && availableSubjects.length > 0 && (
                 <div className="mt-4 p-4 bg-violet-50 rounded-xl border border-violet-100">
-                  <p className="text-xs font-bold text-violet-700 mb-2">Select your subjects:</p>
+                  <p className="text-xs font-bold text-violet-700 mb-2">Select your subjects for {gradeLevel}:</p>
                   <div className="flex flex-wrap gap-2">
                     {availableSubjects.map(s => (
                       <button key={s.name} type="button" onClick={() => toggleSubject(s.name)}
@@ -243,17 +214,14 @@ export default function SignUpPage() {
               )}
             </div>
 
-            {/* Terms */}
             <div className="flex items-start gap-2 pt-2">
               <input type="checkbox" id="terms" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1 w-4 h-4 text-violet-600 rounded border-slate-300 focus:ring-violet-500" />
-              <label htmlFor="terms" className="text-xs text-slate-500">I agree to the <a href="#" className="text-violet-600 font-semibold hover:underline">Terms of Service</a> and <a href="#" className="text-violet-600 font-semibold hover:underline">Privacy Policy</a>.</label>
+              <label htmlFor="terms" className="text-xs text-slate-500">I agree to the Terms of Service and Privacy Policy.</label>
             </div>
 
-            {/* Errors & Success */}
             {error && <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 text-center">{error}</div>}
             {success && <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm text-emerald-600 text-center">{success}</div>}
 
-            {/* Submit */}
             <button type="submit" disabled={loading} className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl shadow-sm transition disabled:opacity-50 mt-2">
               {loading ? 'Creating Account...' : 'Create Account'}
             </button>
