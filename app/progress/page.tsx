@@ -11,7 +11,6 @@ export default async function ProgressPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
-  // Fetch real data from the database
   const { count: completedLessons } = await supabase
     .from('user_lesson_progress')
     .select('*', { count: 'exact', head: true })
@@ -25,13 +24,11 @@ export default async function ProgressPage() {
 
   const hasProgress = (completedLessons || 0) > 0 || (quizAttempts || 0) > 0;
 
-  // Calculate simple mastery (we will make this smarter later)
   const overallMastery = 0;
   const level = levelOf(overallMastery);
 
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
@@ -50,7 +47,6 @@ export default async function ProgressPage() {
         </div>
       </header>
 
-      {/* Show Empty State if no progress, otherwise show Stats */}
       {!hasProgress ? (
         <EmptyProgress />
       ) : (
