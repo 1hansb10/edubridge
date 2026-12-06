@@ -1,16 +1,13 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/utils/supabase/server';
-import { CBE_LEVELS, levelOf } from '@/lib/cbe';
-import { BookOpen, ClipboardCheck, Flame, Clock, TrendingUp } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { levelOf } from '@/lib/cbe';
 import StatCard from '@/components/progress/StatCard';
 import LevelBadge from '@/components/progress/LevelBadge';
 import EmptyProgress from '@/components/progress/EmptyProgress';
 
 export const metadata = { title: 'My Progress | EduBridge' };
-export const dynamic = 'force-dynamic';
 
 export default async function ProgressPage() {
-  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
@@ -58,11 +55,11 @@ export default async function ProgressPage() {
         <EmptyProgress />
       ) : (
         <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <StatCard icon={BookOpen} label="Lessons done" value={completedLessons || 0} tone="blue" />
-          <StatCard icon={ClipboardCheck} label="Quizzes taken" value={quizAttempts || 0} tone="violet" />
-          <StatCard icon={TrendingUp} label="Average score" value="0%" tone="emerald" />
-          <StatCard icon={Clock} label="Study time" value="0m" tone="amber" />
-          <StatCard icon={Flame} label="Day streak" value={0} sub="Best: 0" tone="rose" />
+          <StatCard icon="book" label="Lessons done" value={completedLessons || 0} tone="blue" />
+          <StatCard icon="pencil" label="Quizzes taken" value={quizAttempts || 0} tone="violet" />
+          <StatCard icon="trophy" label="Average score" value="0%" tone="emerald" />
+          <StatCard icon="target" label="Study time" value="0m" tone="amber" />
+          <StatCard icon="flame" label="Day streak" value={0} sub="Best: 0" tone="rose" />
         </section>
       )}
     </div>

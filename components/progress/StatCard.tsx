@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Icon } from '@/components/AppShell';
 
 const TONES = {
   blue: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400',
@@ -9,12 +9,12 @@ const TONES = {
 } as const;
 
 export default function StatCard({
-  icon: Icon, label, value, sub, tone = 'blue',
-}: { icon: LucideIcon; label: string; value: string | number; sub?: string; tone?: keyof typeof TONES }) {
+  icon, label, value, sub, tone = 'blue',
+}: { icon: string; label: string; value: string | number; sub?: string; tone?: keyof typeof TONES }) {
   return (
     <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
       <div className={`w-9 h-9 rounded-lg grid place-items-center ${TONES[tone]}`}>
-        <Icon className="w-4.5 h-4.5" size={18} />
+        <Icon name={icon} className="w-4.5 h-4.5" />
       </div>
       <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-white tabular-nums">{value}</p>
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
