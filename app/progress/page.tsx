@@ -19,7 +19,7 @@ export default function ProgressPage() {
 
   useEffect(() => {
     const loadData = async () => {
-      // 1. Check if logged in (just like Dashboard)
+      // 1. Check if logged in
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push('/'); return; }
       
@@ -28,12 +28,12 @@ export default function ProgressPage() {
       if (!profileData) { router.push('/'); return; }
       setProfile(profileData);
 
-      // 3. Get real counts from database
+      // 3. Get real counts from the CORRECT database table (user_progress)
       const { count: cLessons } = await supabase
-        .from('user_lesson_progress')
+        .from('user_progress')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id)
-        .eq('completed', true);
+        .eq('is_completed', true);
 
       const { count: qAttempts } = await supabase
         .from('quiz_attempts')
@@ -58,17 +58,17 @@ export default function ProgressPage() {
       <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
               My Progress
             </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 mt-1">
               Competency-based tracking across your learning areas
             </p>
           </div>
-          <div className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2.5">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2.5">
             <div className="text-right">
-              <p className="text-xs text-gray-500 dark:text-gray-400">Overall mastery</p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white">{overallMastery}%</p>
+              <p className="text-xs text-gray-500">Overall mastery</p>
+              <p className="text-xl font-bold text-gray-900">{overallMastery}%</p>
             </div>
             <LevelBadge level={level} />
           </div>
