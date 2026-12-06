@@ -27,6 +27,7 @@ export function Icon({ name, className }: { name: string; className?: string }) 
     award: <><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></>,
     logOut: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></>,
     user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+    barChart: <><line x1="12" x2="12" y1="20" y2="10" /><line x1="18" x2="18" y1="20" y2="4" /><line x1="6" x2="6" y1="20" y2="16" /></>,
   };
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -42,6 +43,7 @@ const navItems = [
   { label: 'Video Library', href: '/coming-soon', icon: 'video' },
   { label: 'Quizzes', href: '/practice', icon: 'pencil' },
   { label: 'Examinations', href: '/examinations', icon: 'doc' },
+  { label: 'My Progress', href: '/progress', icon: 'barChart' },
 ];
 
 export default function AppShell({ children, name, role }: { children: React.ReactNode; name: string; role: string }) {
