@@ -37,7 +37,8 @@ export default function AdminExams() {
       if (userRole !== 'admin') { router.push('/dashboard'); return; }
       setIsAdmin(true);
 
-      const { data: subjectsData } = await supabase.from('subjects').select('id, name').order('name');
+      // FIX: Added grade_level to the select query
+      const { data: subjectsData } = await supabase.from('subjects').select('id, name, grade_level').order('grade_level').order('name');
       setSubjects(subjectsData || []);
 
       const { data: examsData } = await supabase
@@ -114,7 +115,6 @@ export default function AdminExams() {
         if (!row.trim()) return;
         const cols = row.split(',').map(c => c.trim());
         
-        // Format: MCQ, Question, A, B, C, D, Correct
         if (cols.length >= 7) {
           questionsToInsert.push({
             exam_id: selectedExamId,
@@ -178,7 +178,8 @@ export default function AdminExams() {
                   <label className="block text-sm font-medium text-slate-700 mb-1">Subject</label>
                   <select value={subjectId} onChange={e => setSubjectId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500" required>
                     <option value="">Select subject...</option>
-                    {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    {/* FIX: Added grade level to the dropdown text */}
+                    {subjects.map(s => <option key={s.id} value={s.id}>{s.name} (Grade {s.grade_level})</option>)}
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
