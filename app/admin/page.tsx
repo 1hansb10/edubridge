@@ -17,10 +17,13 @@ export default function AdminDashboard() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push('/'); return; }
 
-      // 2. Check if Admin
+      // 2. Check if Admin (Case-insensitive check)
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
       
-      if (profile?.role !== 'Admin') {
+      // Convert role to string and lowercase to be safe (e.g., 'Admin' or 'admin')
+      const userRole = profile?.role?.toString().toLowerCase() || '';
+      
+      if (userRole !== 'admin') {
         // Not an admin! Kick them out.
         router.push('/dashboard'); 
         return;
@@ -46,7 +49,7 @@ export default function AdminDashboard() {
   }, [router]);
 
   if (loading) return <Loader />;
-  if (!isAdmin) return null; // Prevents flashing content before redirect
+  if (!isAdmin) return null; 
 
   return (
     <div className="min-h-screen bg-slate-50 p-8">
