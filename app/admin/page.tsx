@@ -65,15 +65,10 @@ export default function AdminDashboard() {
         <div className="bg-white rounded-2xl border border-slate-200 p-6">
           <h2 className="text-lg font-bold text-slate-900 mb-4">Quick Actions</h2>
           <div className="flex flex-wrap gap-4">
-            <Link href="/admin/strands" className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-medium">
-              Manage Strands
-            </Link>
-            <Link href="/admin/lessons" className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-medium">
-              Manage Lessons
-            </Link>
-            <button className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition font-medium">
-              Manage Students (Coming Soon)
-            </button>
+            <Link href="/admin/strands" className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-medium">Manage Strands</Link>
+            <Link href="/admin/lessons" className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-medium">Manage Lessons</Link>
+            <Link href="/admin/quizzes" className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-medium">Manage Quizzes</Link>
+            <button className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition font-medium">Manage Students (Coming Soon)</button>
           </div>
         </div>
       </div>
