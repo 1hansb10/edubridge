@@ -52,11 +52,11 @@ export default function AdminQuizzes() {
     reader.onload = async (event) => {
       const text = event.target?.result as string;
       const rows = text.split('\n');
-      const quizzesToInsert = [];
+      // FIX: Added ': any[]' so TypeScript knows what this is
+      const quizzesToInsert: any[] = []; 
 
       rows.forEach(row => {
         if (!row.trim()) return;
-        // Split by comma. IMPORTANT: User must not use commas inside the text.
         const cols = row.split(',').map(c => c.trim());
         
         if (cols.length >= 6) {
@@ -67,7 +67,7 @@ export default function AdminQuizzes() {
             option_b: cols[2],
             option_c: cols[3],
             option_d: cols[4],
-            correct_option: cols[5].toUpperCase(), // Ensure it's uppercase (A, B, C, D)
+            correct_option: cols[5].toUpperCase(),
           });
         }
       });
@@ -77,14 +77,12 @@ export default function AdminQuizzes() {
         return;
       }
 
-      // Insert into database
       const { error } = await supabase.from('quizzes').insert(quizzesToInsert);
 
       if (error) {
         setMessage('Error: ' + error.message);
       } else {
         setMessage(`Success! Added ${quizzesToInsert.length} questions.`);
-        // Refresh recent list
         const { data } = await supabase.from('quizzes').select('id, question, correct_option').limit(5).order('created_at', { ascending: false });
         setRecentQuizzes(data || []);
       }
