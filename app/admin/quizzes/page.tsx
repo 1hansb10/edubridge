@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -13,6 +13,7 @@ export default function AdminQuizzes() {
   const [selectedLesson, setSelectedLesson] = useState('');
   const [message, setMessage] = useState('');
   const [recentQuizzes, setRecentQuizzes] = useState<any[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null); // To reset the file input
   const router = useRouter();
 
   useEffect(() => {
@@ -26,11 +27,10 @@ export default function AdminQuizzes() {
       if (userRole !== 'admin') { router.push('/dashboard'); return; }
       setIsAdmin(true);
 
-      // Fetch lessons to link quizzes to
       const { data: lessonsData } = await supabase.from('lessons').select('id, title, subjects(name)').order('created_at', { ascending: false });
       setLessons(lessonsData || []);
 
-      // Fetch recent quizzes
+      // Fetch recent quizzes (Now using the new created_at column)
       const { data: quizzesData } = await supabase.from('quizzes').select('id, question, correct_option').limit(5).order('created_at', { ascending: false });
       setRecentQuizzes(quizzesData || []);
 
@@ -41,8 +41,18 @@ export default function AdminQuizzes() {
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !selectedLesson) {
-      setMessage('Please select a lesson and a file.');
+    
+    // Reset the file input so the same file can be uploaded again if needed
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+
+    if (!file) {
+      setMessage('No file selected.');
+      return;
+    }
+    if (!selectedLesson) {
+      setMessage('Please select a lesson first.');
       return;
     }
 
@@ -52,13 +62,13 @@ export default function AdminQuizzes() {
     reader.onload = async (event) => {
       const text = event.target?.result as string;
       const rows = text.split('\n');
-      // FIX: Added ': any[]' so TypeScript knows what this is
-      const quizzesToInsert: any[] = []; 
+      const quizzesToInsert: any[] = [];
 
       rows.forEach(row => {
         if (!row.trim()) return;
         const cols = row.split(',').map(c => c.trim());
         
+        // We need exactly 6 columns: Question, A, B, C, D, Correct Letter
         if (cols.length >= 6) {
           quizzesToInsert.push({
             lesson_id: selectedLesson,
@@ -67,25 +77,31 @@ export default function AdminQuizzes() {
             option_b: cols[2],
             option_c: cols[3],
             option_d: cols[4],
-            correct_option: cols[5].toUpperCase(),
+            correct_option: cols[5].toUpperCase().replace(/"/g, ''), // Remove any accidental quotes
           });
         }
       });
 
       if (quizzesToInsert.length === 0) {
-        setMessage('No valid rows found. Check your CSV format.');
+        setMessage('No valid rows found. Ensure format is: Question,A,B,C,D,Letter');
         return;
       }
 
       const { error } = await supabase.from('quizzes').insert(quizzesToInsert);
 
       if (error) {
+        console.error('Supabase Insert Error:', error);
         setMessage('Error: ' + error.message);
       } else {
         setMessage(`Success! Added ${quizzesToInsert.length} questions.`);
+        // Refresh the list
         const { data } = await supabase.from('quizzes').select('id, question, correct_option').limit(5).order('created_at', { ascending: false });
         setRecentQuizzes(data || []);
       }
+    };
+
+    reader.onerror = () => {
+      setMessage('Error reading file.');
     };
 
     reader.readAsText(file);
@@ -106,7 +122,6 @@ export default function AdminQuizzes() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Upload Section */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900 mb-4">Import Quizzes</h2>
             
@@ -131,6 +146,7 @@ export default function AdminQuizzes() {
                 <label className="block text-sm font-medium text-slate-700 mb-1">2. Upload CSV File</label>
                 <input 
                   type="file" 
+                  ref={fileInputRef}
                   accept=".csv,.txt"
                   onChange={handleFileUpload}
                   className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"
@@ -149,7 +165,6 @@ export default function AdminQuizzes() {
             </div>
           </div>
 
-          {/* Recent Quizzes */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900 mb-4">Recently Added</h2>
             {recentQuizzes.length === 0 ? (
